@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital UI Clone</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js" integrity="sha384-dyB9bYxSvPVfe2dNQZj0iKxUxtjmtD7vQjN1ePE5fXZLoN78syPTi9QgV9TZsnZh" crossorigin="anonymous"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .header:hover {
+            transform: scale(1.02);
+        }
+
+        .header .logo {
+            font-size: 24px;
+            color: #ff6f00;
+            font-weight: bold;
+        }
+
+        .header .search {
+            display: flex;
+            align-items: center;
+            
+        }
+
+        .header input[type="text"] {
+            padding: 10px;
+            width: 200px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .header input[type="text"]:focus {
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.8);
+            outline: none;
+        }
+
+        .header input[type="button"] {
+            padding: 10px 20px;
+            border: none;
+            background-color: #007bff;
+            color: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .header input[type="button"]:hover {
+            background-color: #0056b3;
+        }
+
+        .header .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            color: #555;
+        }
+
+        .header .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .content {
+            margin-top: 20px;
+        }
+
+        .hospital-card {
+            display: flex;
+            flex-wrap: wrap;
+            background-color: #ffffff;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .hospital-card:hover {
+            transform: scale(1.03);
+        }
+
+        .hospital-card img {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .hospital-info {
+            flex: 1;
+            padding: 15px;
+        }
+
+        .hospital-info h2 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .hospital-info .rating {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .hospital-info .address {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .hospital-info .tags {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .hospital-actions {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px;
+            border-left: 1px solid #ddd;
+        }
+
+        .hospital-actions button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.3s, background-color 0.3s;
+            font-size: 14px;
+            color: #ffffff;
+        }
+
+        .hospital-actions button i {
+            margin-right: 8px;
+        }
+
+        .hospital-actions .call {
+            background-color: #28a745;
+        }
+
+        .hospital-actions .call:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+
+        .hospital-actions .appointment {
+            background-color: #007bff;
+        }
+
+        .hospital-actions .appointment:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .hospital-actions .whatsapp {
+            background-color: #25d366;
+        }
+
+        .hospital-actions .whatsapp:hover {
+            background-color: #1da94a;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Justdial</div>
+        <div class="search">
+            <input type="text" placeholder="Mysore">
+            <input type="text" placeholder="Hospitals">
+            <input type="button" value="Search">
+        </div>
+    
+        
+    
+        <div class="user-profile">
+            
+            <span id="username">👤</span>
+        </div>
+    </div>
+        <div class="user-profile">
+            
+            <span id="username"></span>
+        </div>
+    </div>
+
+    <div class="content" id="hospitalList">
+    <h2 style="margin-bottom: 10px;">Available Hospitals</h2>
+    <p>Loading hospitals...</p>
+</div>
+
+    
+    
+    <script>
+    // Fetch username dynamically
+    fetch('/get-username')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('username').textContent = data.username || 'Guest';
+        })
+        .catch(error => {
+            console.error('Error fetching username:', error);
+        });
+
+    // Fetch hospitals dynamically
+    async function loadHospitals() {
+        try {
+            const res = await fetch('/hospitals');
+            const hospitals = await res.json();
+
+            const hospitalList = document.getElementById('hospitalList');
+            hospitalList.innerHTML = '';
+
+            hospitals.forEach(h => {
+                const card = document.createElement('div');
+                card.className = 'hospital-card';
+                card.innerHTML = `
+    <img src="images/hospital${h.id}.jpg" alt="${h.name}" onerror="this.src='images/default.jpg'">
+    <div class="hospital-info">
+        <h2>${h.name}</h2>
+        <div class="rating">${h.rating} &#9733;</div>
+        <div class="address">${h.address}</div>
+        <div class="tags">${h.tags}</div>
+        <div class="pno">📱 ${h.pno}</div>
+    </div>
+    <div class="hospital-actions">
+        <button class="appointment" onclick="bookAppointment(${h.id})">
+            <i class="fas fa-calendar-check"></i> Book Appointment
+        </button>
+    </div>
+`;
+
+                hospitalList.appendChild(card);
+            });
+        } catch (error) {
+            console.error('Error loading hospitals:', error);
+        }
+    }
+
+    function bookAppointment(hospitalId) {
+        // Redirect to appointment page with hospital ID pre-filled
+        window.location.href = `appointment.html?hid=${hospitalId}`;
+    }
+
+    loadHospitals();
+</script>
+</body>
+</html>

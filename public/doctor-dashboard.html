@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      color: #333;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #3498db;
+      color: white;
+    }
+    tr:hover {
+      background-color: #f2f2f2;
+    }
+    .back-btn {
+      background-color: #f39c12;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 15px;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background-color: #e67e22;
+    }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="window.location.href='/'">← Back to Home</button>
+  <h1 id="title">Doctor Dashboard</h1>
+
+  <table id="appointmentsTable">
+  <thead>
+    <tr>
+      <th>Appointment ID</th>
+      <th>Patient ID</th>
+      <th>Doctor</th>
+      <th>Date & Time</th>
+      <th>Symptoms</th>
+      <th>Phone</th>
+      <th>Email</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+
+  <script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const hid = urlParams.get('hid');
+  const doctorName = urlParams.get('doctor');
+  document.getElementById('title').textContent = `Welcome, ${doctorName} (Hospital ID: ${hid})`;
+
+  async function loadAppointments() {
+    try {
+      const res = await fetch(`/api/appointments-by-hospital/${hid}`);
+      const appointments = await res.json();
+      const tbody = document.querySelector('tbody');
+      tbody.innerHTML = '';
+
+      if (!appointments.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;">No appointments found.</td></tr>`;
+        return;
+      }
+
+      appointments.forEach(a => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${a.id}</td>
+          <td>${a.pid}</td>
+          <td>${a.doctor_name || doctorName}</td>
+          <td>${a.app_date_time}</td>
+          <td>${a.symptoms}</td>
+          <td>${a.phno}</td>
+          <td>${a.email}</td>
+          <td>${a.status || 'Pending'}</td>
+          <td>
+            ${a.status === 'Confirmed' 
+              ? '<span style="color:green;font-weight:bold;">Confirmed</span>' 
+              : `<button onclick="confirmAppointment(${a.id})" style="padding:6px 10px;background:#28a745;color:#fff;border:none;border-radius:5px;cursor:pointer;">Confirm</button>`
+            }
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    } catch (err) {
+      console.error('Error loading appointments:', err);
+    }
+  }
+
+  async function confirmAppointment(appointmentId) {
+    if (!confirm('Confirm this appointment and send email to patient?')) return;
+
+    try {
+      const res = await fetch('/api/confirm-appointment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appointmentId })
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        alert('✅ Appointment confirmed and email sent!');
+        loadAppointments();
+      } else {
+        alert(result.message || 'Error confirming appointment');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error confirming appointment');
+    }
+  }
+
+  loadAppointments();
+</script>
+
+</body>
+</html>

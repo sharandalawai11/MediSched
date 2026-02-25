@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bed Management with Payment</title>
+    <style>
+        /* Add the styling here, similar to your earlier design */
+        .bed-card {
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #fff;
+            text-align: center;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .bed-card:hover {
+            transform: scale(1.05);
+        }
+        .bed-id {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .status {
+            margin-bottom: 10px;
+            padding: 10px;
+            font-weight: bold;
+            color: #fff;
+            border-radius: 5px;
+        }
+        .status.available {
+            background-color: #28a745;
+        }
+        .status.occupied {
+            background-color: #dc3545;
+        }
+        .status.maintenance {
+            background-color: #ffc107;
+        }
+        .book-btn {
+            padding: 8px 15px;
+            font-size: 1rem;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .book-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bed Management with Payment</h1>
+        <div class="grid">
+            <!-- Dynamic Beds will be inserted here -->
+        </div>
+    </div>
+
+    <!-- Stripe JS -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+        // Dummy data for 20 beds
+        const beds = Array.from({ length: 20 }, (_, i) => ({
+            id: `Bed ${i + 1}`,
+            status: ['Available', 'Occupied', 'Maintenance'][Math.floor(Math.random() * 3)],
+        }));
+
+        const grid = document.querySelector('.grid');
+
+        // Render bed cards
+        beds.forEach((bed) => {
+            const card = document.createElement('div');
+            card.className = 'bed-card';
+
+            card.innerHTML = `
+                <div class="bed-id">${bed.id}</div>
+                <div class="status ${bed.status.toLowerCase()}">${bed.status}</div>
+                ${
+                    bed.status === 'Available'
+                        ? `<button class="book-btn" onclick="bookBed('${bed.id}')">Book</button>`
+                        : ''
+                }
+            `;
+
+            grid.appendChild(card);
+        });
+
+        // Stripe Payment Handling
+        const stripe = Stripe('YOUR_PUBLISHABLE_KEY'); // Replace with your Stripe publishable key
+
+        function bookBed(bedId) {
+            // Call your backend to create a payment session
+            fetch('/create-checkout-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ bedId }),
+            })
+                .then((res) => res.json())
+                .then((data) => {
+                    // Redirect to Stripe Checkout
+                    stripe.redirectToCheckout({ sessionId: data.sessionId });
+                })
+                .catch((error) => console.error('Error:', error));
+        }
+    </script>
+</body>
+</html>

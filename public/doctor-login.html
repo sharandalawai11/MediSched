@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Login</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    .login-container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      width: 100%;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .error {
+      color: red;
+      text-align: center;
+      display: none;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Doctor Login</h2>
+    <div id="errorMsg" class="error"></div>
+    <form id="doctorLoginForm">
+      <label for="name">Doctor Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter your name" required>
+
+      <label for="hospitalId">Hospital ID</label>
+      <input type="number" id="hospitalId" name="hospitalId" placeholder="Enter hospital ID" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter password" required>
+
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('doctorLoginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const hospitalId = document.getElementById('hospitalId').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+
+      // Password check only for UI purpose
+      if (password !== "1234") {
+        errorMsg.textContent = "Incorrect password. (Hint: try 1234)";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/doctor-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, hospitalId })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          window.location.href = `/doctor-dashboard?hid=${hospitalId}&doctor=${encodeURIComponent(name)}`;
+        } else {
+          errorMsg.textContent = result.message || "Doctor not found.";
+          errorMsg.style.display = "block";
+        }
+      } catch (err) {
+        console.error(err);
+        errorMsg.textContent = "Error logging in.";
+        errorMsg.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
