@@ -264,7 +264,9 @@ app.post('/submit-appointment', (req, res) => {
         }
     );
 });
+
 app.get('/beds', (req, res) => {
+    console.log('added')
     res.sendFile(path.join(__dirname, 'public', 'beds.html'));
 });
 
